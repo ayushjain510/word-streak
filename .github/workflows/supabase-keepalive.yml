@@ -29,7 +29,7 @@ jobs:
           http_code=$(curl --silent --show-error \
             --output response.txt \
             --write-out "%{http_code}" \
-            --get "${SUPABASE_URL%/}/wordstreak_data" \
+            --get "${SUPABASE_URL%/}/keepalive" \
             --data-urlencode "select=*" \
             --data-urlencode "limit=1" \
             --header "apikey: ${SUPABASE_KEY}" \
