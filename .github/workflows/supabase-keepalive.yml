@@ -21,16 +21,26 @@ jobs:
         run: |
           set -euo pipefail
 
-          response_code=$(curl --silent --show-error \
-            --output /dev/null \
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_KEY" ]; then
+            echo "Missing Supabase GitHub Secrets."
+            exit 1
+          fi
+
+          http_code=$(curl --silent --show-error \
+            --output response.txt \
             --write-out "%{http_code}" \
             --get "${SUPABASE_URL%/}/rest/v1/wordstreak_data" \
             --data-urlencode "select=*" \
             --data-urlencode "limit=1" \
-            --header "apikey: ${SUPABASE_KEY}")
+            --header "apikey: ${SUPABASE_KEY}" \
+            --header "Authorization: Bearer ${SUPABASE_KEY}")
 
-          if [ "$response_code" != "200" ]; then
-            echo "Health check failed: HTTP $response_code"
+          echo "HTTP Status: $http_code"
+          echo "Supabase response:"
+          cat response.txt
+
+          if [ "$http_code" != "200" ]; then
+            echo "Database health check failed."
             exit 1
           fi
 
